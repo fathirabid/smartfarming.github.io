@@ -290,19 +290,20 @@
                 <div class="chart-card">
                     <div class="card-header">
                         <div class="chart-title-group">
-                            <h3 id="live-chart-title">Nitrogen, Fosfor, Kalium</h3>
+                            <h3 id="live-chart-title">Skor kesuburan (0&ndash;100)</h3>
                             <span class="live-tag">Live</span>
                         </div>
                         <div class="chart-tools">
                             <div class="chart-filters" role="tablist" aria-label="Pilih besaran grafik" id="live-chart-tabs">
-                                <button type="button" class="filter-btn active" data-group="npk" onclick="setLiveChartGroup('npk')">NPK</button>
-                                <button type="button" class="filter-btn" data-group="ph" onclick="setLiveChartGroup('ph')">pH</button>
-                                <button type="button" class="filter-btn" data-group="temp" onclick="setLiveChartGroup('temp')">Suhu</button>
-                                <button type="button" class="filter-btn" data-group="hum" onclick="setLiveChartGroup('hum')">Kelembapan</button>
-                                <button type="button" class="filter-btn" data-group="ec" onclick="setLiveChartGroup('ec')">EC</button>
-                                <button type="button" class="filter-btn" data-group="salt" onclick="setLiveChartGroup('salt')">Salinitas</button>
+                                <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-group="score" onclick="setLiveChartGroup('score')">Skor</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="npk" onclick="setLiveChartGroup('npk')">NPK</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="ph" onclick="setLiveChartGroup('ph')">pH</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="temp" onclick="setLiveChartGroup('temp')">Suhu</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="hum" onclick="setLiveChartGroup('hum')">Kelembapan</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="ec" onclick="setLiveChartGroup('ec')">EC</button>
+                                <button type="button" class="filter-btn" role="tab" aria-selected="false" data-group="salt" onclick="setLiveChartGroup('salt')">Salinitas</button>
                             </div>
-                            <button onclick="downloadCSV()" class="btn-download">
+                            <button type="button" onclick="downloadCSV()" class="btn-download">
                                 <i data-feather="download"></i> Ekspor CSV
                             </button>
                         </div>
@@ -389,6 +390,7 @@
         </main>
     </div>
 
+    <script src="common.js"></script>
     <script src="agroskor-rules.js"></script>
     <script src="sensor.js"></script>
 </body>

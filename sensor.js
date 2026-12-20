@@ -1,168 +1,7 @@
-    
-// Initialize Icons
-        feather.replace();
-
-        // Real-time Clock & Date
-        function updateTime() {
-            const now = new Date();
-            const clockEl = document.getElementById('clock');
-            const dateEl = document.getElementById('date');
-
-            clockEl.innerText = now.toLocaleTimeString('id-ID', { hour12: false });
-            dateEl.innerText = now.toLocaleDateString('id-ID', { 
-                weekday: 'long', 
-                day: 'numeric', 
-                month: 'long', 
-                year: 'numeric' 
-            });
-        }
-        setInterval(updateTime, 1000);
-        updateTime();
-
-        // Buka & Tutup Modal
-        function showLogin() {
-            document.getElementById('loginModal').style.display = 'flex';
-        }
-        function closeLogin() {
-            document.getElementById('loginModal').style.display = 'none';
-        }
-
-        // LOGIKA LOGIN DENGAN MODAL STATUS
-        function showStatusModal(type, title, message) {
-        const modal = document.getElementById('statusModal');
-        const icon = document.getElementById('statusIcon');
-        const titleEl = document.getElementById('statusTitle');
-        const msgEl = document.getElementById('statusMessage');
-        const box = modal.querySelector('.status-box');
-
-        // Atur Tema
-        if(type === 'success') {
-            icon.innerText = "✅";
-            box.className = "modal-content status-box success-theme";
-        } else {
-            icon.innerText = "❌";
-            box.className = "modal-content status-box error-theme";
-        }
-
-        titleEl.innerText = title;
-        msgEl.innerText = message;
-        
-        // Tampilkan Modal & Jalankan Loader
-        modal.style.display = 'flex';
-        modal.classList.add('show-loader');
-
-        // Tutup otomatis setelah 2 detik
-        setTimeout(() => {
-            modal.style.display = 'none';
-            modal.classList.remove('show-loader');
-        }, 2000);
-    }
-
-    // Fungsi Verifikasi Login (Update dari kode sebelumnya)
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const user = document.getElementById('loginUser').value;
-            const pass = document.getElementById('loginPass').value;
-
-            if(user === "admin" && pass === "pkm2026") {
-                isLoggedIn = true; 
-
-                // TAMBAHKAN BARIS INI UNTUK MENYIMPAN SESI KE BROWSER 
-                 localStorage.setItem("adminLoggedIn", "true");
-
-                showStatusModal('success', 'Akses Diterima', 'Menghubungkan ke sensor...');
-                showToast('success', 'Berhasil Masuk!', 'Selamat datang, data lahan siap dikelola.');
-                
-                setTimeout(() => {
-                    document.getElementById('guest-view').style.display = 'none';
-                    document.getElementById('admin-view').style.display = 'block';
-                    closeLogin();
-                    
-                    // MULAI SCAN SENSOR SETELAH LOGIN
-                    startSensorMonitoring(); 
-                }, 1000);
-            } else {        
-                // --- UBAH BAGIAN INI JUGA ---
-                showStatusModal('error', 'Akses Ditolak', 'Username atau password salah.');
-                showToast('error', 'Gagal masuk!', 'Username atau password salah.');
-            }
-        });
-
-        // LOGIKA LOGOUT DENGAN KONFIRMASI
-        function handleLogout() {
-            if(confirm("Apakah Anda ingin keluar sistem?")) {
-                document.getElementById('guest-view').style.display = 'block';
-                document.getElementById('admin-view').style.display = 'none';
-            }
-        }
-
-        document.getElementById('togglePassword').addEventListener('click', function() {
-        const passwordInput = document.getElementById('loginPass');
-        const eyeIcon = this.querySelector('i');
-
-        // Cek tipe input saat ini
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            // Ganti ikon ke mata terbuka/tertutup (tergantung versi Feather)
-            this.innerHTML = feather.icons['eye-off'].toSvg();
-        } else {
-            passwordInput.type = 'password';
-            this.innerHTML = feather.icons['eye'].toSvg();
-        }
-        
-        // Render ulang ikon feather setelah diganti via JS
-        feather.replace();
-        });
-
-        // Fungsi untuk menampilkan Toast
-        function showToast(status, title, msg) {
-            const toast = document.getElementById('toast');
-            const toastTitle = document.getElementById('toast-title');
-            const toastMsg = document.getElementById('toast-msg');
-            
-            // Reset class
-            toast.className = "toast-container";
-            toast.classList.add(status === 'success' ? 'toast-success' : 'toast-error');
-            
-            toastTitle.innerText = title;
-            toastMsg.innerText = msg;
-            
-            // Tampilkan
-            toast.classList.add('show');
-            
-            // Hilangkan setelah 3 detik
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-
-        // --- FUNGSI MODAL LOGOUT ---
-
-        // Munculkan Modal Logout
-        function handleLogout() {
-            document.getElementById('logoutModal').style.display = 'flex';
-        }
-
-        // Tutup Modal Logout
-        function closeLogoutModal() {
-            document.getElementById('logoutModal').style.display = 'none';
-        }
-
-        // Eksekusi Keluar
-        function confirmLogout() {
-            // 1. Tampilkan Toast Berhasil Keluar
-            showToast('success', 'Logout Berhasil', 'Sesi admin telah diakhiri.');
-
-            // 2. Beri jeda sedikit agar animasi toast terlihat
-            setTimeout(() => {
-                // Balikkan UI ke Guest View
-                document.getElementById('guest-view').style.display = 'block';
-                document.getElementById('admin-view').style.display = 'none';
-                
-                // Tutup Modal
-                closeLogoutModal();
-            }, 800);
-        }
+// ==========================================================
+// AGROSKOR: Modul Dasbor Utama (Grafik Live, Pembacaan Sensor, & Sistem Pakar)
+// Fungsi jam, autentikasi, modal, toast, & Firebase diinisialisasi di common.js
+// ==========================================================
 
         // Grafik Multi Sensor
         const ctx = document.getElementById('multiSensorChart').getContext('2d');
@@ -170,7 +9,7 @@
         // Data awal (Kosong)
         let labels = [];
         let datasetValues = {
-            n: [], p: [], k: [], ph: [], temp: [], hum: [], ec: [], salt: []
+            score: [], n: [], p: [], k: [], ph: [], temp: [], hum: [], ec: [], salt: []
         };
 
         let historyLogData = JSON.parse(sessionStorage.getItem("liveCsvBackup")) || [];
@@ -195,9 +34,10 @@
             data: {
                 labels: labels,
                 datasets: [
-                    { label: 'Nitrogen (N)', data: datasetValues.n, ...lineStyle(SERIES_NPK[0], false) },
-                    { label: 'Fosfor (P)', data: datasetValues.p, ...lineStyle(SERIES_NPK[1], false) },
-                    { label: 'Kalium (K)', data: datasetValues.k, ...lineStyle(SERIES_NPK[2], false) },
+                    { label: 'Skor Kesuburan', data: datasetValues.score, ...lineStyle(SERIES_SINGLE, false), fill: true, backgroundColor: 'rgba(47, 93, 40, 0.08)', pointBackgroundColor: SERIES_SINGLE },
+                    { label: 'Nitrogen (N)', data: datasetValues.n, ...lineStyle(SERIES_NPK[0], true) },
+                    { label: 'Fosfor (P)', data: datasetValues.p, ...lineStyle(SERIES_NPK[1], true) },
+                    { label: 'Kalium (K)', data: datasetValues.k, ...lineStyle(SERIES_NPK[2], true) },
                     { label: 'pH Tanah', data: datasetValues.ph, ...lineStyle(SERIES_SINGLE, true) },
                     { label: 'Suhu (°C)', data: datasetValues.temp, ...lineStyle(SERIES_SINGLE, true) },
                     { label: 'Kelembapan (%)', data: datasetValues.hum, ...lineStyle(SERIES_SINGLE, true) },
@@ -250,18 +90,22 @@
 
         // Tab grafik: tampilkan satu besaran (satu satuan) sekaligus
         const LIVE_CHART_GROUPS = {
-            npk:  { idx: [0, 1, 2], title: 'Nitrogen, Fosfor, Kalium (mg/kg)' },
-            ph:   { idx: [3], title: 'pH tanah' },
-            temp: { idx: [4], title: 'Suhu tanah (°C)' },
-            hum:  { idx: [5], title: 'Kelembapan tanah (%)' },
-            ec:   { idx: [6], title: 'Daya hantar listrik (µS/cm)' },
-            salt: { idx: [7], title: 'Salinitas (mg/L)' }
+            score: { idx: [0], title: 'Skor kesuburan (0–100)', y: { min: 0, max: 100, beginAtZero: true, grace: 0 } },
+            npk:   { idx: [1, 2, 3], title: 'Nitrogen, Fosfor, Kalium (mg/kg)', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } },
+            ph:    { idx: [4], title: 'pH tanah', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } },
+            temp:  { idx: [5], title: 'Suhu tanah (°C)', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } },
+            hum:   { idx: [6], title: 'Kelembapan tanah (%)', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } },
+            ec:    { idx: [7], title: 'Daya hantar listrik (µS/cm)', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } },
+            salt:  { idx: [8], title: 'Salinitas (mg/L)', y: { min: undefined, max: undefined, beginAtZero: false, grace: '5%' } }
         };
         function setLiveChartGroup(group) {
             const cfg = LIVE_CHART_GROUPS[group];
             if (!cfg) return;
             multiChart.data.datasets.forEach((ds, i) => { ds.hidden = !cfg.idx.includes(i); });
             multiChart.options.plugins.legend.display = cfg.idx.length > 1;
+            if (cfg.y) {
+                Object.assign(multiChart.options.scales.y, cfg.y);
+            }
             multiChart.update('none');
             document.querySelectorAll('#live-chart-tabs .filter-btn').forEach(btn => {
                 const on = btn.dataset.group === group;
@@ -271,7 +115,60 @@
             const titleEl = document.getElementById('live-chart-title');
             if (titleEl) titleEl.textContent = cfg.title;
         }
-        setLiveChartGroup('npk');
+        setLiveChartGroup('score');
+
+        // Kosongkan grafik live & tampilkan kembali placeholder
+        function clearLiveChart() {
+            labels.length = 0;
+            Object.values(datasetValues).forEach(arr => { arr.length = 0; });
+            if (typeof multiChart !== 'undefined') {
+                multiChart.update('none');
+            }
+            const chartEmpty = document.getElementById('live-chart-empty');
+            if (chartEmpty) chartEmpty.hidden = false;
+        }
+
+        // Pulihkan maksimal 60 titik terakhir dari sessionStorage agar grafik tidak hilang saat pindah halaman
+        function restoreChartFromSession() {
+            const saved = JSON.parse(sessionStorage.getItem("liveCsvBackup")) || [];
+            historyLogData = Array.isArray(saved) ? saved : [];
+
+            labels.length = 0;
+            Object.values(datasetValues).forEach(arr => { arr.length = 0; });
+
+            if (!isLoggedIn || historyLogData.length === 0) {
+                const chartEmpty = document.getElementById('live-chart-empty');
+                if (chartEmpty) chartEmpty.hidden = false;
+                multiChart.update('none');
+                return;
+            }
+
+            const recentRows = historyLogData.slice(-60);
+            recentRows.forEach(row => {
+                const hasScore = row.score !== undefined && row.score !== null && row.score !== '' && !isNaN(Number(row.score));
+                const skorVal = hasScore
+                    ? Math.round(Number(row.score))
+                    : AGROSKOR_RULES.skorKesuburan({
+                        ph: Number(row.ph), ec: Number(row.ec), kel: Number(row.hum),
+                        n: Number(row.n), p: Number(row.p), k: Number(row.k)
+                    });
+
+                labels.push(row.waktu || '');
+                datasetValues.score.push(skorVal);
+                datasetValues.n.push(Number(row.n));
+                datasetValues.p.push(Number(row.p));
+                datasetValues.k.push(Number(row.k));
+                datasetValues.ph.push(Number(row.ph));
+                datasetValues.temp.push(Number(row.temp));
+                datasetValues.hum.push(Number(row.hum));
+                datasetValues.ec.push(Number(row.ec));
+                datasetValues.salt.push(Number(row.salt));
+            });
+
+            const chartEmpty = document.getElementById('live-chart-empty');
+            if (chartEmpty) chartEmpty.hidden = true;
+            multiChart.update('none');
+        }
 
         // --- Helper tampilan status (warna diatur oleh style.css lewat atribut data-*) ---
         const DASH = '—';
@@ -313,16 +210,28 @@
                 return;
             }
 
-            // 2. Siapkan Header CSV (Gunakan Titik Koma untuk Excel Indonesia)
-            let csvContent = "data:text/csv;charset=utf-8,";
-            // Bungkus header dengan tanda kutip agar seragam
-            csvContent += '"Waktu";"Nitrogen(N)";"Fosfor(P)";"Kalium(K)";"pH";"Suhu";"Kelembapan";"EC";"Salinitas"\n';
+            // 2. Siapkan Header CSV (Titik Koma + BOM UTF-8 untuk Excel Indonesia)
+            const csvLines = [
+                '"Waktu";"Skor";"Status Lahan";"Nitrogen(N)";"Fosfor(P)";"Kalium(K)";"pH";"Suhu";"Kelembapan";"EC";"Salinitas"'
+            ];
 
             // 3. Gabungkan seluruh data dari array historyLogData (Tanpa batas 60)
             historyLogData.forEach((rowObj) => {
-                // Siapkan data mentah
+                const hasScore = rowObj.score !== undefined && rowObj.score !== null && rowObj.score !== '' && !isNaN(Number(rowObj.score));
+                const skorVal = hasScore
+                    ? Math.round(Number(rowObj.score))
+                    : AGROSKOR_RULES.skorKesuburan({
+                        ph: Number(rowObj.ph), ec: Number(rowObj.ec), kel: Number(rowObj.hum),
+                        n: Number(rowObj.n), p: Number(rowObj.p), k: Number(rowObj.k)
+                    });
+                const statusVal = (rowObj.status && String(rowObj.status).trim())
+                    ? String(rowObj.status).trim()
+                    : AGROSKOR_RULES.kategoriSkor(skorVal).nama;
+
                 let rawRow = [
                     rowObj.waktu,
+                    skorVal,
+                    statusVal,
                     rowObj.n,
                     rowObj.p,
                     rowObj.k,
@@ -333,54 +242,39 @@
                     rowObj.salt
                 ];
                 
-                // BUNGKUS DENGAN KUTIP GANDA ("...") SEPERTI DI HISTORY.JS
-                let row = rawRow.map(item => '"' + item + '"').join(";"); 
-                
-                csvContent += row + "\n";
+                // Bungkus dengan kutip ganda dan escape tanda kutip di dalam sel
+                let row = rawRow.map(item => '"' + String(item ?? '').replace(/"/g, '""') + '"').join(";"); 
+                csvLines.push(row);
             });
 
-            // 4. Proses Download
-            const encodedUri = encodeURI(csvContent);
+            // 4. Proses Download via Blob + UTF-8 BOM agar karakter dan kolom langsung rapi di Excel
+            const csvBlob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const blobUrl = URL.createObjectURL(csvBlob);
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
+            link.setAttribute("href", blobUrl);
             
             // Nama file dengan format tanggal dan jam agar tidak tertukar
-            let now = new Date();
-            let timeStr = now.getHours() + "-" + now.getMinutes();
-            const fileName = `Log_Geolistrik_${now.toLocaleDateString().replace(/\//g, '-')}_Jam_${timeStr}.csv`;
+            const now = new Date();
+            const pad = (v) => String(v).padStart(2, '0');
+            const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const timeStr = `${pad(now.getHours())}-${pad(now.getMinutes())}`;
+            const fileName = `Laporan_Agroskor_${dateStr}_Jam_${timeStr}.csv`;
             
             link.setAttribute("download", fileName);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(blobUrl);
 
             // Notifikasi sukses beserta jumlah baris yang berhasil ditarik
             showToast('success', 'Berhasil!', `Laporan CSV (${historyLogData.length} baris) telah diunduh.`);
         }
 
-    // Status Login (Default: false)
-    let isLoggedIn = false;
-    let dataInterval; // Untuk menampung interval pengecekan sensor
-
-    // Hubungkan web ke esp32 melalui Firebase Realtime Database
-    const firebaseConfig = {
-    apiKey: "AIzaSyA7jwKuPkjPtjcrv0wtXq13EP8uQfKrMX0",
-    authDomain: "radlab-iot.firebaseapp.com",
-    databaseURL: "https://radlab-iot-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "radlab-iot",
-    storageBucket: "radlab-iot.firebasestorage.app",
-    messagingSenderId: "82363834416",
-    appId: "1:82363834416:web:f9cbc4bacfb3fbdcd8cdf5",
-    measurementId: "G-7V4PYQB2QR"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const database = firebase.database();
-
     // Variabel untuk melacak kapan data terakhir masuk
     let lastDataTime = 0; 
     let connectionInterval; 
     let wasOnline = true; 
+    const sensorDataRef = database ? database.ref('AgroskorPro/SensorData') : null;
 
     // --- AMBANG BATAS: SAMA PERSIS DENGAN SISTEM PAKAR DI ALAT (agroskor_ai.h) ---
     // Sumber dan catatan asumsi ada di agroskor-rules.js. Batas tidak lagi diambil
@@ -559,9 +453,22 @@
     if (typeof analyzeSpecificPlant === 'function') analyzeSpecificPlant();
     }
 
-    // Fungsi untuk mulai memindai data (Simulasi Firebase)
+    function stopSensorMonitoring() {
+        if (connectionInterval) {
+            clearInterval(connectionInterval);
+            connectionInterval = undefined;
+        }
+        if (sensorDataRef) {
+            sensorDataRef.off('value');
+        }
+    }
+
+    // Fungsi untuk mulai memindai data dari Firebase
     function startSensorMonitoring() {
-        if (!isLoggedIn) return;
+        if (!isLoggedIn || !sensorDataRef) return;
+
+        // Pastikan listener/watchdog sebelumnya dibersihkan agar tidak menumpuk
+        stopSensorMonitoring();
 
         // Tampilkan status "menghubungkan" sambil menunggu data pertama
         setConnectionState('idle', 'Menghubungkan...');
@@ -587,7 +494,7 @@
         }, 1000);
 
         // 2. MENDENGARKAN DATA DARI FIREBASE
-        database.ref('AgroskorPro/SensorData').on('value', (snapshot) => {
+        sensorDataRef.on('value', (snapshot) => {
             const data = snapshot.val();
             if(data && isLoggedIn) {
 
@@ -621,11 +528,18 @@
                 // Tahap bacaan dari alat: 0 probe kosong, 1 menstabilkan, 2 siap.
                 // Firmware lama tidak mengirim "tahap", jadi dianggap siap.
                 const tahap = (data.tahap === undefined || data.tahap === null) ? 2 : Number(data.tahap);
-                const kat = AGROSKOR_RULES.kategoriSkor(Number(data.score));
+                const rawSkor = (data.score !== undefined && data.score !== null && !isNaN(Number(data.score)))
+                    ? Number(data.score)
+                    : AGROSKOR_RULES.skorKesuburan(AGROSKOR_RULES.dariFirebase(data));
+                const nilaiSkor = tahap === 0 ? 0 : Math.max(0, Math.min(100, Math.round(rawSkor)));
+                const kat = AGROSKOR_RULES.kategoriSkor(nilaiSkor);
+                const statusSkor = tahap === 0
+                    ? ((data.status && String(data.status).trim()) || "PROBE BELUM DITANCAPKAN")
+                    : ((data.status && String(data.status).trim()) || kat.nama);
 
                 // Warna & penanda skala skor (diatur style.css lewat data-state)
                 if (tahap === 0) setHeroState('offline', 0);
-                else setHeroState(kat.state, data.score);
+                else setHeroState(kat.state, nilaiSkor);
 
                 // Update Angka pH (label menurut kriteria Balai Penelitian Tanah 2009)
                 const phVal = document.getElementById('val-ph');
@@ -635,7 +549,7 @@
                 phLabel.innerText = tahap === 0 ? "Probe kosong" : AGROSKOR_RULES.labelPh(phNum);
                 setPhState(phNum, tahap === 0 ? '' : AGROSKOR_RULES.statusPhBawang(phNum));
 
-                document.getElementById('web-score-val').textContent = tahap === 0 ? DASH : data.score;
+                document.getElementById('web-score-val').textContent = tahap === 0 ? DASH : nilaiSkor;
                 document.getElementById('web-score-label').textContent = tahap === 0 ? "Tancapkan probe"
                     : (tahap === 1 ? "Hasil sementara" : (kat.kode === 2 ? "Sangat baik" : (kat.kode === 1 ? "Cukup" : "Kurang")));
                 document.getElementById('web-status-title').innerText = data.status;
@@ -695,13 +609,16 @@
                 labels.push(timeLabel);
                 const chartEmpty = document.getElementById('live-chart-empty');
                 if (chartEmpty) chartEmpty.hidden = true;
+                datasetValues.score.push(nilaiSkor);
                 datasetValues.n.push(data.nitrogen); datasetValues.p.push(data.fosfor); datasetValues.k.push(data.kalium);
                 datasetValues.ph.push(data.ph); datasetValues.temp.push(data.temp); datasetValues.hum.push(data.hum); datasetValues.ec.push(data.ec); datasetValues.salt.push(data.salinitas);
                 multiChart.update();
 
-                // SIMPAN KE LOG TANPA BATAS UNTUK EKSPOR CSV GEOLISTRIK
+                // SIMPAN KE LOG TANPA BATAS UNTUK EKSPOR CSV
                 historyLogData.push({
                     waktu: timeLabel,
+                    score: nilaiSkor,
+                    status: statusSkor,
                     n: data.nitrogen,
                     p: data.fosfor,
                     k: data.kalium,
@@ -965,111 +882,71 @@
         el.dataset.status = String(statusText).toLowerCase();
     }
 
-    // Fungsi Logout (Matikan Scan)
-    function confirmLogout() {
-        isLoggedIn = false;
-        if (typeof connectionInterval !== 'undefined') {
-        clearInterval(dataInterval); // HENTIKAN SCAN SENSOR
-        clearInterval(connectionInterval); // HENTIKAN WATCHDOG TIMER 
-        }
-    
-        localStorage.removeItem("adminLoggedIn");
+    // Sinkronisasi Dasbor saat status Admin berubah (dipanggil otomatis oleh common.js)
+    window.onAdminStateChange = function(loginStatus, meta) {
+        if (loginStatus) {
+            resetDataToZero();
+            restoreChartFromSession();
+            startSensorMonitoring();
+            if (typeof analyzeSpecificPlant === 'function') analyzeSpecificPlant();
+        } else {
+            stopSensorMonitoring();
+            lastDataTime = 0;
+            wasOnline = true;
+            currentSensorData.ada = false;
+            currentScore = null;
+            isDataLoaded = false;
+            hasAlertedKritis = false;
 
-        // Reset Angka Sensor & Skor ("—" = belum ada data, bukan nol)
-        const idsToReset = ['val-n', 'val-p', 'val-k', 'val-ph', 'val-temp', 'val-hum', 'val-ec', 'val-salt', 'web-score-val'];
-        idsToReset.forEach(id => {
-            const el = document.getElementById(id);
-            if(el) el.textContent = DASH;
-        });
+            historyLogData.length = 0;
+            clearLiveChart();
 
-        // Reset Label Status NPK & Skor (kembali netral)
-        const labelsToReset = ['n-status-label', 'p-status-label', 'k-status-label', 'web-score-label'];
-        labelsToReset.forEach(id => {
-            const el = document.getElementById(id);
-            if(el) {
-                el.textContent = "Memuat...";
-                el.style.color = '';
-                delete el.dataset.status;
+            if (meta && meta.reason === 'logout') {
+                // Kembalikan kartu dasbor ke posisi netral tamu setelah logout
+                const idsToReset = ['val-n', 'val-p', 'val-k', 'val-ph', 'val-temp', 'val-hum', 'val-ec', 'val-salt', 'web-score-val', 'val-lat', 'val-lng'];
+                idsToReset.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = DASH;
+                });
+
+                const labelsToReset = ['n-status-label', 'p-status-label', 'k-status-label', 'web-score-label'];
+                labelsToReset.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.textContent = "Memuat...";
+                        el.style.color = '';
+                        delete el.dataset.status;
+                    }
+                });
+
+                const phLabel = document.getElementById('ph-status-label');
+                if (phLabel) phLabel.textContent = "Memantau...";
+                setPhState(null, '');
+                setHeroState('offline', 0);
+                setConnectionState('idle', 'Menunggu alat...');
+
+                const titleEl = document.getElementById('web-status-title');
+                if (titleEl) titleEl.textContent = "Menganalisis data lahan...";
+                const descEl = document.getElementById('web-status-desc');
+                if (descEl) descEl.textContent = "Masuk sebagai admin untuk mulai membaca sensor dari lahan.";
+
+                const nFill = document.querySelector('.n-fill'); if (nFill) nFill.style.width = "0%";
+                const pFill = document.querySelector('.p-fill'); if (pFill) pFill.style.width = "0%";
+                const kFill = document.querySelector('.k-fill'); if (kFill) kFill.style.width = "0%";
+
+                const analysisList = document.getElementById('ai-analysis-list');
+                if (analysisList) analysisList.innerHTML = '<li><div class="ai-text">Masuk sebagai admin untuk melihat diagnosis lahan.</div></li>';
+                const recomText = document.getElementById('ai-recom-text');
+                if (recomText) recomText.innerHTML = '<div class="recom-content is-offline"><span class="recom-title">Belum ada data</span><div class="recom-value">Dosis muncul setelah sensor terbaca.</div></div>';
+            } else {
+                resetDataToZero();
+                const analysisList = document.getElementById('ai-analysis-list');
+                if (analysisList) analysisList.innerHTML = '<li><div class="ai-text">Masuk sebagai admin untuk melihat diagnosis lahan.</div></li>';
             }
-        });
 
-        // Reset Label pH
-        const phLabel = document.getElementById('ph-status-label');
-        if(phLabel) phLabel.textContent = "Memantau...";
-        setPhState(null, '');
-
-        // Kotak skor kembali ke kondisi netral
-        setHeroState('offline', 0);
-
-        // Reset Judul Status Utama
-        const titleEl = document.getElementById('web-status-title');
-        if(titleEl) titleEl.textContent = "Menganalisis data lahan...";
-        const descEl = document.getElementById('web-status-desc');
-        if(descEl) descEl.textContent = "Menunggu data dari sensor";
-
-        // Reset Progress Bar NPK ke 0%
-        const nFill = document.querySelector('.n-fill'); if(nFill) nFill.style.width = "0%";
-        const pFill = document.querySelector('.p-fill'); if(pFill) pFill.style.width = "0%";
-        const kFill = document.querySelector('.k-fill'); if(kFill) kFill.style.width = "0%";
-
-        // Reset Status Koneksi ke posisi menunggu
-        setConnectionState('idle', 'Menunggu alat...');
-
-        // Reset Kotak AI dan Rekomendasi
-        const analysisList = document.getElementById('ai-analysis-list');
-        if(analysisList) analysisList.innerHTML = '<li><div class="ai-text">Masuk sebagai admin untuk melihat diagnosis lahan.</div></li>';
-
-        const recomText = document.getElementById('ai-recom-text');
-        if(recomText) recomText.innerHTML = '<p class="empty-note">Menunggu kalkulasi dari sensor...</p>';
-
-        // Hapus backup memori CSV saat logout
-        sessionStorage.removeItem("liveCsvBackup");
-
-        // RESET GRAFIK KE KOSONG 
-        labels.length = 0; // Kosongkan label waktu (sumbu X)
-        datasetValues.n.length = 0;
-        datasetValues.p.length = 0;
-        datasetValues.k.length = 0;
-        datasetValues.ph.length = 0;
-        datasetValues.temp.length = 0;
-        datasetValues.hum.length = 0;
-        datasetValues.ec.length = 0;
-        datasetValues.salt.length = 0;
-        
-        // Perbarui tampilan grafik agar semua garis langsung terhapus
-        if(typeof multiChart !== 'undefined') {
-            multiChart.update();
+            if (typeof analyzeSpecificPlant === 'function') analyzeSpecificPlant();
         }
-        const chartEmpty = document.getElementById('live-chart-empty');
-        if (chartEmpty) chartEmpty.hidden = false;
-        
-        showToast('success', 'Logout Berhasil', 'Koneksi sensor diputus.');
-
-        setTimeout(() => {
-            document.getElementById('guest-view').style.display = 'block';
-            document.getElementById('admin-view').style.display = 'none';
-            closeLogoutModal();
-        }, 800);
-    }
-
-    // --- AUTO-LOGIN & PEMULIHAN MEMORI SAAT HALAMAN DI-REFRESH ---
-    document.addEventListener("DOMContentLoaded", () => {
-        // 1. Pemulihan status login lebih dulu, agar teks kondisi kosong sesuai peran
-        const restoredLogin = localStorage.getItem("adminLoggedIn") === "true";
-        if (restoredLogin) isLoggedIn = true;
-
-        // 2. KUNCI UTAMA: Langsung reset ke status Offline
-        resetDataToZero(); 
-
-        // 3. Pemulihan Login
-        if (restoredLogin) {
-            document.getElementById('guest-view').style.display = 'none';
-            document.getElementById('admin-view').style.display = 'block';      
-            
-            // JALANKAN MONITORING DENGAN WATCHDOG
-            startSensorMonitoring(); 
-        }
-    });
+    };
 
 // FUNGSI UNTUK MERESET DATA SAAT ESP32 OFFLINE / DATA USANG
 function resetDataToZero() {
@@ -1121,29 +998,6 @@ function resetDataToZero() {
     if(recomText) recomText.innerHTML = '<div class="recom-content is-offline"><span class="recom-title">Belum ada data</span><div class="recom-value">Dosis muncul setelah sensor terbaca.</div></div>';
 }
 
-// ==========================================================
-// MAGIC SCRIPT: TELEPORTASI PROFIL PINTAR (RESPONSIVE REAL-TIME)
-// ==========================================================
-function handleProfilePosition() {
-    const profile = document.querySelector('.sidebar-footer');
-    const sidebar = document.querySelector('.sidebar');
-    const mainContent = document.querySelector('.main-content');
-    
-    if (!profile || !sidebar || !mainContent) return; // Keamanan jika elemen tidak ditemukan
-
-    if (window.innerWidth <= 768) {
-        // JIKA LAYAR HP: Pindahkan profil ke atas Main Content (jika belum ada di sana)
-        if (profile.parentElement !== mainContent) {
-            mainContent.insertBefore(profile, mainContent.firstChild);
-        }
-    } else {
-        // JIKA LAYAR DEKSTOP: Pulangkan profil kembali ke bawah Sidebar (jika belum ada di sana)
-        if (profile.parentElement !== sidebar) {
-            sidebar.appendChild(profile);
-        }
-    }
-}
-
 // ==========================================
 // MESIN ALARM NOTIFIKASI LAHAN KRITIS (ANTI-NOISE)
 // ==========================================
@@ -1178,25 +1032,21 @@ function evaluasiAlarm() {
 }
 
 // 2. Pantau "Saklar" Notifikasi dari halaman Settings
-database.ref('AgroskorPro/Settings/Notifications/kritis').on('value', (snapshot) => {
-    isNotifKritisAktif = snapshot.val() || false;
-    evaluasiAlarm(); 
-});
-
-// 3. Pantau "Skor" dari ESP32
-database.ref('AgroskorPro/SensorData/score').on('value', (snapshot) => {
-    if (snapshot.exists()) {
-        currentScore = snapshot.val();
-        isDataLoaded = true; // Tandai bahwa ini adalah data ASLI dari alat
+if (database) {
+    database.ref('AgroskorPro/Settings/Notifications/kritis').on('value', (snapshot) => {
+        isNotifKritisAktif = snapshot.val() || false;
         evaluasiAlarm(); 
-    }
-});
+    });
 
-// 1. Jalankan saat halaman pertama kali dibuka
-window.addEventListener('load', handleProfilePosition);
-
-// 2. Jalankan secara REAL-TIME setiap kali ukuran layar ditarik/diubah (resize)
-window.addEventListener('resize', handleProfilePosition);
+    // 3. Pantau "Skor" dari ESP32
+    database.ref('AgroskorPro/SensorData/score').on('value', (snapshot) => {
+        if (snapshot.exists()) {
+            currentScore = snapshot.val();
+            isDataLoaded = true; // Tandai bahwa ini adalah data ASLI dari alat
+            evaluasiAlarm(); 
+        }
+    });
+}
 
 // FUNGSI UNTUK TOMBOL "TERAPKAN" JUMLAH POT
 function konfirmasiLuasLahan() {

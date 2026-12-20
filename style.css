@@ -620,13 +620,14 @@ svg.feather { width: 18px; height: 18px; stroke-width: 1.9; flex-shrink: 0; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px 16px;
     flex-wrap: wrap;
     margin-bottom: 20px;
 }
 .chart-card .card-header h3 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
-.chart-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.chart-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chart-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1 0 260px; min-width: 0; }
+.chart-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; max-width: 100%; }
+.chart-tools .btn-download { height: 38px; padding: 0 14px; font-size: 13px; flex-shrink: 0; }
 .canvas-wrapper { position: relative; height: 320px; width: 100%; }
 canvas { max-width: 100%; }
 .chart-empty {
@@ -668,12 +669,13 @@ canvas { max-width: 100%; }
     background: var(--surface-3);
     max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
 }
 .chart-filters::-webkit-scrollbar { display: none; }
 .filter-btn {
     height: 32px;
-    padding: 0 13px;
+    padding: 0 12px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -681,6 +683,7 @@ canvas { max-width: 100%; }
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
 }
 .filter-btn:hover { color: var(--ink); }
 .filter-btn.active { background: var(--surface); color: var(--ink); }
@@ -1427,6 +1430,13 @@ canvas { max-width: 100%; }
 /* ==========================================================================
    Responsif
    ========================================================================== */
+@media (max-width: 1360px) {
+    .chart-card .card-header { align-items: flex-start; }
+    .chart-card .card-header > h3,
+    .chart-title-group { flex: 1 1 100%; }
+    .chart-tools { width: 100%; justify-content: space-between; }
+}
+
 @media (max-width: 1240px) {
     .main-content { padding: 34px 32px 26px; }
     .hero-score { grid-template-columns: 1fr; gap: 0; }
@@ -1561,6 +1571,13 @@ canvas { max-width: 100%; }
 
     .dashboard-footer { margin-top: 36px; }
     .footer-content { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+    .chart-tools { flex-direction: column; align-items: stretch; gap: 10px; }
+    .chart-filters { display: flex; width: 100%; }
+    .chart-filters .filter-btn { flex: 1 0 auto; text-align: center; }
+    .chart-tools .btn-download { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
